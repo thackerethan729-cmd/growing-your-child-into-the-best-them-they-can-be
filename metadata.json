@@ -1,0 +1,6 @@
+{
+  "name": "Guidelight",
+  "description": "Unified school, homework, and church learning dashboard connecting students, parents, and teachers with AI tutoring, daily progress tracking, and family notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

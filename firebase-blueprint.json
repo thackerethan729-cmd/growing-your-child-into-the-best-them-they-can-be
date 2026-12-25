@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Family or teacher account settings and notification preferences for Guidelight.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Signed-in parent or teacher name." },
+        "studentName": { "type": "string", "description": "Student name being tracked." },
+        "gradeLevel": { "type": "string", "description": "Student grade level label." },
+        "role": { "type": "string", "enum": ["PARENT", "TEACHER", "STUDENT"] },
+        "autoNotifyParents": { "type": "boolean", "description": "Auto-send daily summaries to Mom and Dad." },
+        "autoNotifyTeachers": { "type": "boolean", "description": "Auto-send daily summaries to teachers." },
+        "dailyDigestTime": { "type": "string", "description": "Preferred daily digest time label." },
+        "focusThresholdPct": { "type": "integer", "description": "Score percentage below which growth alerts trigger." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Must be FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "studentName", "gradeLevel", "role", "autoNotifyParents", "autoNotifyTeachers", "dailyDigestTime", "focusThresholdPct", "createdAt", "updatedAt"]
+    },
+    "SubjectTrack": {
+      "title": "SubjectTrack",
+      "description": "Aggregated school, homework, or church subject linked from an external learning program.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "pillar": { "type": "string", "enum": ["SCHOOL", "HOMEWORK", "CHURCH"] },
+        "sourceApp": { "type": "string" },
+        "scorePercent": { "type": "integer" },
+        "previousScorePercent": { "type": "integer" },
+        "focusNeeded": { "type": "boolean" },
+        "teacherNote": { "type": "string" },
+        "lessonsCompleted": { "type": "integer" },
+        "lessonsTotal": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "pillar", "sourceApp", "scorePercent", "previousScorePercent", "focusNeeded", "teacherNote", "lessonsCompleted", "lessonsTotal", "createdAt", "updatedAt"]
+    },
+    "DailyLesson": {
+      "title": "DailyLesson",
+      "description": "Day-to-day lesson, homework assignment, or church study task entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectTitle": { "type": "string" },
+        "pillar": { "type": "string", "enum": ["SCHOOL", "HOMEWORK", "CHURCH"] },
+        "title": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "scorePercent": { "type": "integer" },
+        "minutesSpent": { "type": "integer" },
+        "note": { "type": "string" },
+        "sourceApp": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectId", "subjectTitle", "pillar", "title", "dateKey", "completed", "scorePercent", "minutesSpent", "note", "sourceApp", "createdAt", "updatedAt"]
+    },
+    "CareContact": {
+      "title": "CareContact",
+      "description": "Mom, Dad, Teacher, or Church Mentor contact receiving daily updates and alerts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "relation": { "type": "string", "enum": ["MOM", "DAD", "TEACHER", "CHURCH_MENTOR"] },
+        "email": { "type": "string" },
+        "channelLabel": { "type": "string" },
+        "notifyDaily": { "type": "boolean" },
+        "notifyGrowthAlerts": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "relation", "email", "channelLabel", "notifyDaily", "notifyGrowthAlerts", "createdAt", "updatedAt"]
+    },
+    "ParentTeacherAlert": {
+      "title": "ParentTeacherAlert",
+      "description": "Automated daily summary or growth-area notification log dispatched to care circle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "category": { "type": "string", "enum": ["DAILY_SUMMARY", "GROWTH_ALERT", "CELEBRATION", "AI_TUTOR_NOTE"] },
+        "pillar": { "type": "string", "enum": ["ALL", "SCHOOL", "HOMEWORK", "CHURCH"] },
+        "recipientsSummary": { "type": "string" },
+        "sentCount": { "type": "integer" },
+        "dateKey": { "type": "string" },
+        "acknowledged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "summary", "category", "pillar", "recipientsSummary", "sentCount", "dateKey", "acknowledged", "createdAt", "updatedAt"]
+    },
+    "TutorMessage": {
+      "title": "TutorMessage",
+      "description": "Conversation turn with the subject-specific AI Tutor.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectTitle": { "type": "string" },
+        "role": { "type": "string", "enum": ["USER", "TUTOR"] },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectId", "subjectTitle", "role", "text", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile and notification preferences."
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/SubjectTrack" },
+      "description": "School, homework, and church subject progress tracks."
+    },
+    "/users/{userId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/DailyLesson" },
+      "description": "Day-to-day lessons and assignments."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/CareContact" },
+      "description": "Connected moms, dads, teachers, and church mentors."
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/ParentTeacherAlert" },
+      "description": "Daily summaries and automatic parent/teacher notifications."
+    },
+    "/users/{userId}/tutorSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/TutorMessage" },
+      "description": "AI tutor chat messages for growth areas."
+    }
+  }
+}

@@ -1,0 +1,299 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidPillar(val) {
+      return val is string && val in ['SCHOOL', 'HOMEWORK', 'CHURCH'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 80 &&
+             data.gradeLevel is string && data.gradeLevel.size() >= 1 && data.gradeLevel.size() <= 40 &&
+             data.role is string && data.role in ['PARENT', 'TEACHER', 'STUDENT'] &&
+             data.autoNotifyParents is bool &&
+             data.autoNotifyTeachers is bool &&
+             data.dailyDigestTime is string && data.dailyDigestTime.size() >= 1 && data.dailyDigestTime.size() <= 20 &&
+             data.focusThresholdPct is int && data.focusThresholdPct >= 40 && data.focusThresholdPct <= 95 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSubjectTrack(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             isValidPillar(data.pillar) &&
+             data.sourceApp is string && data.sourceApp.size() >= 1 && data.sourceApp.size() <= 60 &&
+             data.scorePercent is int && data.scorePercent >= 0 && data.scorePercent <= 100 &&
+             data.previousScorePercent is int && data.previousScorePercent >= 0 && data.previousScorePercent <= 100 &&
+             data.focusNeeded is bool &&
+             data.teacherNote is string && data.teacherNote.size() <= 300 &&
+             data.lessonsCompleted is int && data.lessonsCompleted >= 0 && data.lessonsCompleted <= 10000 &&
+             data.lessonsTotal is int && data.lessonsTotal >= 1 && data.lessonsTotal <= 10000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDailyLesson(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidId(data.subjectId) &&
+             data.subjectTitle is string && data.subjectTitle.size() >= 1 && data.subjectTitle.size() <= 80 &&
+             isValidPillar(data.pillar) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.dateKey is string && data.dateKey.size() == 10 &&
+             data.completed is bool &&
+             data.scorePercent is int && data.scorePercent >= 0 && data.scorePercent <= 100 &&
+             data.minutesSpent is int && data.minutesSpent >= 0 && data.minutesSpent <= 480 &&
+             data.note is string && data.note.size() <= 300 &&
+             data.sourceApp is string && data.sourceApp.size() <= 60 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCareContact(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.relation is string && data.relation in ['MOM', 'DAD', 'TEACHER', 'CHURCH_MENTOR'] &&
+             data.email is string && data.email.size() <= 120 &&
+             data.channelLabel is string && data.channelLabel.size() <= 60 &&
+             data.notifyDaily is bool &&
+             data.notifyGrowthAlerts is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAlert(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1200 &&
+             data.category is string && data.category in ['DAILY_SUMMARY', 'GROWTH_ALERT', 'CELEBRATION', 'AI_TUTOR_NOTE'] &&
+             data.pillar is string && data.pillar in ['ALL', 'SCHOOL', 'HOMEWORK', 'CHURCH'] &&
+             data.recipientsSummary is string && data.recipientsSummary.size() >= 1 && data.recipientsSummary.size() <= 240 &&
+             data.sentCount is int && data.sentCount >= 0 && data.sentCount <= 100 &&
+             data.dateKey is string && data.dateKey.size() == 10 &&
+             data.acknowledged is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTutorMessage(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidId(data.subjectId) &&
+             data.subjectTitle is string && data.subjectTitle.size() >= 1 && data.subjectTitle.size() <= 80 &&
+             data.role is string && data.role in ['USER', 'TUTOR'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 4000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'studentName', 'gradeLevel', 'role',
+                         'autoNotifyParents', 'autoNotifyTeachers', 'dailyDigestTime',
+                         'focusThresholdPct', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'studentName', 'gradeLevel', 'role',
+                         'autoNotifyParents', 'autoNotifyTeachers', 'dailyDigestTime',
+                         'focusThresholdPct', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'studentName', 'gradeLevel', 'role',
+                         'autoNotifyParents', 'autoNotifyTeachers', 'dailyDigestTime',
+                         'focusThresholdPct', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /subjects/{subjectId} {
+        allow get: if isOwner(userId) && isValidId(subjectId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(subjectId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'pillar', 'sourceApp', 'scorePercent',
+                           'previousScorePercent', 'focusNeeded', 'teacherNote',
+                           'lessonsCompleted', 'lessonsTotal', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'pillar', 'sourceApp', 'scorePercent',
+                           'previousScorePercent', 'focusNeeded', 'teacherNote',
+                           'lessonsCompleted', 'lessonsTotal', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSubjectTrack(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(subjectId) &&
+                         isValidSubjectTrack(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'pillar', 'sourceApp', 'scorePercent',
+                           'previousScorePercent', 'focusNeeded', 'teacherNote',
+                           'lessonsCompleted', 'lessonsTotal', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(subjectId);
+      }
+
+      match /lessons/{lessonId} {
+        allow get: if isOwner(userId) && isValidId(lessonId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(lessonId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'subjectId', 'subjectTitle', 'pillar', 'title',
+                           'dateKey', 'completed', 'scorePercent', 'minutesSpent',
+                           'note', 'sourceApp', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'subjectId', 'subjectTitle', 'pillar', 'title',
+                           'dateKey', 'completed', 'scorePercent', 'minutesSpent',
+                           'note', 'sourceApp', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDailyLesson(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(lessonId) &&
+                         isValidDailyLesson(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'completed', 'scorePercent', 'minutesSpent',
+                           'note', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(lessonId);
+      }
+
+      match /contacts/{contactId} {
+        allow get: if isOwner(userId) && isValidId(contactId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(contactId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'relation', 'email', 'channelLabel',
+                           'notifyDaily', 'notifyGrowthAlerts', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'relation', 'email', 'channelLabel',
+                           'notifyDaily', 'notifyGrowthAlerts', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCareContact(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(contactId) &&
+                         isValidCareContact(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'relation', 'email', 'channelLabel',
+                           'notifyDaily', 'notifyGrowthAlerts', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(contactId);
+      }
+
+      match /alerts/{alertId} {
+        allow get: if isOwner(userId) && isValidId(alertId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(alertId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'summary', 'category', 'pillar',
+                           'recipientsSummary', 'sentCount', 'dateKey', 'acknowledged',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'summary', 'category', 'pillar',
+                           'recipientsSummary', 'sentCount', 'dateKey', 'acknowledged',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidAlert(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(alertId) &&
+                         isValidAlert(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'acknowledged', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(alertId);
+      }
+
+      match /tutorSessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'subjectId', 'subjectTitle', 'role', 'text',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'subjectId', 'subjectTitle', 'role', 'text',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTutorMessage(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}

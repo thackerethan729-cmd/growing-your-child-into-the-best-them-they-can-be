@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Guidelight</string>
+    <string name="tagline">School, Homework &amp; Church — United for Growth</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_lessons">Lessons</string>
+    <string name="nav_tutor">AI Tutor</string>
+    <string name="nav_circle">Alerts</string>
+    <string name="notif_channel_name">Daily Progress &amp; Growth Alerts</string>
+    <string name="notif_channel_desc">Sends daily learning summaries and focus-area alerts for parents and teachers.</string>
+    <string name="action_send_digest">Send Digest</string>
+    <string name="action_add_subject">Add Subject</string>
+    <string name="action_log_lesson">Log Lesson</string>
+    <string name="action_add_contact">Add Contact</string>
+    <string name="action_load_sample">Load Guided Sample</string>
+    <string name="cd_hero_banner">School, homework, and church learning illustration</string>
+    <string name="cd_auth_banner">Path connecting school, home, and church</string>
+    <string name="cd_tutor_avatar">AI owl mentor illustration</string>
+    <string name="cd_empty_books">Stacked books with green sprout illustration</string>
+</resources>
